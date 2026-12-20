@@ -104,7 +104,7 @@ The display can show shapes and colours that react to the sound. There are 54 st
 
 ## Using it
 
-1. Open the live site at https://benkohcc.github.io/math-techno-studio/ (or open `index.html` in a current desktop browser) and press Play (or Space).
+1. Open the live site at https://mathtechnostudio.com/ (or open `index.html` in a current desktop browser) and press Play (or Space).
 2. Pick a groove in the browser on the left.
 3. Select a layer and drag a slider, or drag a highlighted number in its formula.
 4. Paint boxes in the Song grid to decide which layers play in each section.
