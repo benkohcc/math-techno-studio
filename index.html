@@ -121,6 +121,11 @@ input[type=range]{accent-color:var(--amp);margin:0;height:22px;min-width:0;width
 #vzName.show{opacity:1}
 #top.big .scopebox{flex-basis:100%;order:9}
 #top.big #scope{height:min(300px,38vh)}
+/* Contact: a quiet two-line link at the far right of the top bar. */
+.contact{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;line-height:1.25;text-decoration:none;white-space:nowrap;border-radius:4px}
+.contact small{font-size:11px;color:var(--dim)}
+.contact span{font:400 12.5px var(--mono);color:var(--ink)}
+.contact:hover span{color:var(--amp);text-decoration:underline}
 #err{grid-column:1/-1;color:#ff8f7a;margin:0;padding:6px 12px} #err:empty{display:none}
 </style>
 <header id="top">
@@ -151,6 +156,7 @@ input[type=range]{accent-color:var(--amp);margin:0;height:22px;min-width:0;width
     <button type="button" class="ib" id="shareBtn" title="Share this track as a code, or load one" aria-label="Share"><svg class="ic"><use href="#i-share"/></svg></button>
     <button type="button" class="ib" id="helpBtn" title="Keyboard shortcuts (?)" aria-label="Keyboard shortcuts"><svg class="ic"><use href="#i-keys"/></svg></button>
   </div>
+  <a class="contact" href="mailto:hello@mathtechnostudio.com?subject=Math%20Techno%20Studio" title="Email us your ideas or questions"><small>Ideas or questions?</small><span>hello@mathtechnostudio.com</span></a>
 </header>
 <p id="err" role="alert"></p>
 
