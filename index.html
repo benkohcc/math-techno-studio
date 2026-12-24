@@ -121,6 +121,14 @@ input[type=range]{accent-color:var(--amp);margin:0;height:22px;min-width:0;width
 #vzName.show{opacity:1}
 #top.big .scopebox{flex-basis:100%;order:9}
 #top.big #scope{height:min(300px,38vh)}
+/* First-load hint under the Play button. It hangs off the button's group, so it follows the button when the bar wraps. */
+.playgrp{position:relative}
+#playTip{position:absolute;left:calc(-1*var(--dx,0px));top:calc(100% + 12px);z-index:50;display:flex;align-items:center;gap:6px;background:var(--amp);color:var(--on);border-radius:7px;padding:6px 6px 6px 12px;font-weight:600;font-size:13.5px;white-space:nowrap;box-shadow:0 6px 24px rgba(0,0,0,.5);animation:tipIn .25s ease-out}
+#playTip[hidden]{display:none}
+#playTip::before{content:"";position:absolute;left:calc(14px + var(--dx,0px));top:-6px;width:12px;height:12px;background:inherit;transform:rotate(45deg);border-radius:2px}
+#playTip button{background:none;border-color:transparent;color:inherit}
+#playTip button:hover{border-color:currentColor} #playTip button:focus-visible{outline-color:var(--on)}
+@keyframes tipIn{from{opacity:0;transform:translateY(-6px)}}
 /* Contact: a quiet two-line link at the far right of the top bar. */
 .contact{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;line-height:1.25;text-decoration:none;white-space:nowrap;border-radius:4px}
 .contact small{font-size:11px;color:var(--dim)}
@@ -130,11 +138,12 @@ input[type=range]{accent-color:var(--amp);margin:0;height:22px;min-width:0;width
 </style>
 <header id="top">
   <h1><svg class="logo" viewBox="0 0 120 120" aria-hidden="true"><rect x="12" y="12" width="96" height="96" rx="16" fill="none" stroke="currentColor" stroke-width="6" opacity=".5"/><path d="M12 60H108M60 12V108" stroke="currentColor" stroke-width="3" opacity=".3"/><path d="M20 94 C50 94 54 62 60 60 S70 26 100 26" fill="none" stroke="#ffb23e" stroke-width="11" stroke-linecap="round"/></svg><span>Math techno <span class="lt">studio</span></span></h1>
-  <div class="grp">
+  <div class="grp playgrp">
     <button type="button" id="play" title="Play or stop (Space)" aria-label="Play"></button>
     <button type="button" class="ib" id="restart" title="Back to the first section (Home)" aria-label="Back to start"><svg class="ic"><use href="#i-back"/></svg></button>
     <button type="button" class="ib" id="hold" title="Keep looping the current section (L)" aria-label="Loop this section" aria-pressed="false"><svg class="ic"><use href="#i-loop"/></svg></button>
     <span class="dots" id="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+    <div id="playTip" role="status" hidden><span>Press Play to start the song</span><button type="button" class="ib" id="playTipX" title="Dismiss" aria-label="Dismiss this tip"><svg class="ic"><use href="#i-x"/></svg></button></div>
   </div>
   <div class="grp"><label for="bpm">Tempo</label><input id="bpm" type="range" min="60" max="200" step="1"><label for="bpmN" class="sr">Tempo in BPM</label><input id="bpmN" class="numin" type="number" min="60" max="200" step="1"><button type="button" id="tapBtn" title="Tap this in time to set the tempo">Tap</button><button type="button" class="ib" id="metroBtn" aria-pressed="false" title="Metronome: a click on every beat" aria-label="Metronome"><svg class="ic"><use href="#i-metro"/></svg></button></div>
   <div class="grp"><label for="drive" title="How hard the final mix is pushed into tanh">Drive</label><input id="drive" type="range" min="0.4" max="4" step="0.1"><output id="driveOut"></output></div>
@@ -2111,6 +2120,20 @@ function start(savedState) {
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { plotQueued = true; });
   requestAnimationFrame(frame);
 }
+// ---------- first-load hint: points at Play until the first click, tap, key press or scroll ----------
+function showPlayTip() {
+  const tip = $("playTip"), evs = ["pointerdown", "keydown", "wheel"];
+  const hide = e => {
+    if (e.type === "pointerdown" && tip.contains(e.target)) return;   // the click handler closes it, so the press cannot land on what is underneath
+    tip.hidden = true; evs.forEach(n => removeEventListener(n, hide, true)); removeEventListener("resize", place); };
+  const place = () => {   // on a narrow screen, slide left to stay on the page; the arrow stays on Play
+    const over = tip.parentElement.getBoundingClientRect().left + tip.offsetWidth + 8 - document.documentElement.clientWidth;
+    tip.style.setProperty("--dx", Math.max(0, over) + "px"); };
+  evs.forEach(n => addEventListener(n, hide, { capture: true, passive: true }));
+  tip.addEventListener("click", hide); addEventListener("resize", place); tip.hidden = false; place();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(place);
+}
+showPlayTip();
 const hotApi = window.claude && window.claude.hot;
 if (hotApi && hotApi.snapshot) hotApi.snapshot(() => state);
 if (hotApi && hotApi.ready) hotApi.ready(d => start(d)); else start(hotApi && hotApi.data);
